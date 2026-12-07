@@ -1,0 +1,98 @@
+Round 5 Strategy Summary
+My final submitted strategy was a diversified Round 5 multi-product strategy across all 50 products, with a position limit of +/-10 per product.
+
+The core idea was not to estimate an absolute fair value. Instead, I treated Round 5 as a relative-motion problem: products often moved after related products, families, slots, or clusters had already moved. The strategy detects those delayed relationships online and trades the lagging product for a fixed holding window.
+
+How I Found It
+I started by grouping the 50 products in several structural ways:
+
+Product family, for example Pebbles, Robots, Translators, etc.
+Slot index inside each family.
+Cross-family clusters based on observed product behavior.
+Single-product leaders.
+A global all-product basket.
+Then I scanned for leader/follower relationships. For each product, I tested whether a move in a leader group predicted a later move in that product. I used normalized short-window returns, delayed them by a measured lag, and converted them into online z-scores.
+
+The strongest discovery was that many products had stable delayed responses to one specific leader. Some products followed the leader move, while others faded it. The best version used one primary lag configuration per product, selected for positive contribution across the public days.
+
+After that, I added two fallback layers:
+
+Self mean-reversion: if the primary lag signal was flat, some products traded against their own recent price or move z-score.
+Group ratio mean-reversion: if both primary lag and self-MR were flat, some products traded against their family/slot/cluster residual.
+The final strategy always produced only one target per product. There was no stacking beyond +/-10.
+
+Execution was simple and aggressive: when target inventory changed, I crossed the top of book only. I avoided deeper-book execution because local tests showed it paid unnecessary depth cost.
+
+Risk Policy
+Max position: +/-10 per product.
+One final target per product.
+Primary lag signal has priority.
+Snackpack has a separate broader moving-average style signal.
+Self-MR and group-ratio MR only run when the primary signal is flat.
+No absolute timestamp logic.
+No future-looking labels.
+Logger was included for server validation.
+Product-Level Primary Signals
+Product	Primary Signal
+GALAXY_SOUNDS_BLACK_HOLES	Fade TRANSLATOR_ASTRO_BLACK after a lag
+GALAXY_SOUNDS_DARK_MATTER	Follow TRANSLATOR_ASTRO_BLACK
+GALAXY_SOUNDS_PLANETARY_RINGS	Fade cluster 7
+GALAXY_SOUNDS_SOLAR_FLAMES	Fade TRANSLATOR family
+GALAXY_SOUNDS_SOLAR_WINDS	Follow GALAXY_SOUNDS_DARK_MATTER
+MICROCHIP_CIRCLE	Follow SNACKPACK_CHOCOLATE
+MICROCHIP_OVAL	Fade slot 3 basket
+MICROCHIP_RECTANGLE	Fade slot 0 basket
+MICROCHIP_SQUARE	Fade UV_VISOR family
+MICROCHIP_TRIANGLE	Follow slot 1 basket
+OXYGEN_SHAKE_CHOCOLATE	Fade OXYGEN_SHAKE_MORNING_BREATH
+OXYGEN_SHAKE_EVENING_BREATH	Follow cluster 2
+OXYGEN_SHAKE_GARLIC	Follow SLEEP_POD_COTTON
+OXYGEN_SHAKE_MINT	Follow OXYGEN_SHAKE_MORNING_BREATH
+OXYGEN_SHAKE_MORNING_BREATH	Fade SLEEP_POD family
+PANEL_1X2	Follow UV_VISOR_MAGENTA
+PANEL_1X4	Follow SLEEP_POD_POLYESTER
+PANEL_2X2	Follow OXYGEN_SHAKE_MORNING_BREATH
+PANEL_2X4	Follow PEBBLES_L
+PANEL_4X4	Fade PEBBLES_XL
+PEBBLES_L	Follow PEBBLES_M
+PEBBLES_M	Follow slot 4 basket
+PEBBLES_S	Fade TRANSLATOR_ASTRO_BLACK
+PEBBLES_XL	Follow cluster 5
+PEBBLES_XS	Fade all-product basket
+ROBOT_DISHES	Fade cluster 9
+ROBOT_IRONING	Follow TRANSLATOR_VOID_BLUE
+ROBOT_LAUNDRY	Fade GALAXY_SOUNDS family
+ROBOT_MOPPING	Fade TRANSLATOR_ASTRO_BLACK
+ROBOT_VACUUMING	Follow cluster 1
+SLEEP_POD_COTTON	Follow SLEEP_POD_SUEDE
+SLEEP_POD_LAMB_WOOL	Fade all-product basket
+SLEEP_POD_NYLON	Follow SLEEP_POD_LAMB_WOOL
+SLEEP_POD_POLYESTER	Follow SNACKPACK_PISTACHIO
+SLEEP_POD_SUEDE	Fade cluster 2
+TRANSLATOR_ASTRO_BLACK	Fade slot 2 basket
+TRANSLATOR_ECLIPSE_CHARCOAL	Follow PANEL_1X4
+TRANSLATOR_GRAPHITE_MIST	Fade MICROCHIP family
+TRANSLATOR_SPACE_GRAY	Fade OXYGEN_SHAKE family
+TRANSLATOR_VOID_BLUE	Fade ROBOT family
+UV_VISOR_AMBER	Follow cluster 5
+UV_VISOR_MAGENTA	Follow TRANSLATOR_ASTRO_BLACK
+UV_VISOR_ORANGE	Follow ROBOT family
+UV_VISOR_RED	Fade slot 1 basket
+UV_VISOR_YELLOW	Follow cluster 9
+Snackpack Logic
+Snackpack products used a separate broader signal based on moving-average gaps of related leader groups:
+
+Product	Signal
+SNACKPACK_CHOCOLATE	Follow ROBOT_IRONING factor
+SNACKPACK_PISTACHIO	Fade TRANSLATOR_ECLIPSE_CHARCOAL factor
+SNACKPACK_RASPBERRY	Follow TRANSLATOR_ECLIPSE_CHARCOAL factor
+SNACKPACK_STRAWBERRY	Fade MICROCHIP family factor
+SNACKPACK_VANILLA	Fade ROBOT_IRONING factor
+Final Validation
+The final submitted bot was stable both locally and on the server sample. The key server validation checks were:
+
+Trader state persisted correctly.
+No timestamp gaps.
+No reset behavior.
+Server sample matched local behavior closely.
+Full public local backtest was about 2.8M PnL.
